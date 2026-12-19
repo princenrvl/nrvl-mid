@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NRVL MID mockup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;background:#e9ecef;font:14px -apple-system,BlinkMacSystemFont,sans-serif;color:#1d2126;padding:40px}
+h2{font-size:15px;font-weight:600;color:#565e66;margin:0 0 12px}
+.row{display:flex;gap:32px;align-items:flex-start;margin-bottom:36px}
+.win{background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);overflow:hidden}
+.bar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #eceef0}
+.dot{width:12px;height:12px;border-radius:50%;background:#d5d9dd}
+.name{font-weight:600;margin-left:12px}
+.sp{margin-left:auto}
+.link{color:#565e66;font-size:13px}
+.drop{margin:28px;height:330px;border:2px dashed #14a89d;border-radius:16px;background:#f1fbfa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.icon{width:72px;height:72px;border-radius:17px;background:#2b2f33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.icon i{width:34px;height:4px;border-radius:2px;background:#2dd4c4;margin-top:4px}
+.big{font-size:22px;font-weight:700}
+.mut{color:#6b737b}
+.btn{display:inline-block;border:1px solid #cfd4d9;border-radius:8px;padding:7px 14px;font-weight:500;background:#fff}
+.pri{background:#0d8a81;border-color:#0d8a81;color:#fff}
+.foot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #eceef0;font-size:13px}
+.main{display:flex;height:470px}
+.list{width:420px;border-right:1px solid #eceef0;padding:10px}
+.f{display:flex;gap:10px;padding:10px;border-radius:9px;align-items:center}
+.f.sel{background:#e6f6f4}
+.tag{width:40px;height:28px;border-radius:6px;background:#eef0f2;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#4a525a}
+.f b{display:block;font-weight:600}
+.f small{color:#6b737b}
+.st{margin-left:auto;font-size:12px;font-weight:600}
+.ok{color:#0b7a50}.run{color:#0d8a81}.warn{color:#9a6200}.bad{color:#b3261e}
+.prog{width:70px;height:4px;background:#dfe3e6;border-radius:2px;margin:4px 0 0 auto}
+.prog i{display:block;width:60%;height:4px;background:#14a89d;border-radius:2px}
+.prev{flex:1;display:flex;flex-direction:column}
+.tools{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid #eceef0;align-items:center}
+.seg{display:flex;background:#eef0f2;border-radius:8px;padding:2px}
+.seg span{padding:5px 14px;border-radius:6px;font-weight:500}
+.seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.doc{padding:22px 28px;line-height:1.55}
+.doc h1{font-size:24px;margin-bottom:8px}.doc h3{font-size:17px;margin:16px 0 6px}
+.doc ul{padding-left:20px}
+table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid #d9dde1;padding:5px 16px;text-align:left}
+.about{width:360px;text-align:center;padding-bottom:26px}
+.about .icon{margin:8px auto 16px}
+.about p{margin-top:8px;line-height:1.45}
+</style>
+
+<div class="row">
+ <div>
+  <h2>1. Open the app: drop files or a folder</h2>
+  <div class="win" style="width:760px">
+   <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">NRVL MID</span><span class="sp link">About</span></div>
+   <div class="drop">
+    <div class="icon">M↓<i></i></div>
+    <div class="big">Drop files or folders here</div>
+    <div class="mut">They convert to Markdown right away</div>
+    <div><span class="btn pri">Choose Files</span> <span class="btn">Choose Folder</span></div>
+    <div class="mut" style="font-size:12px">PDF · Word · PowerPoint · Excel · Outlook · HTML · CSV · JSON · XML · ZIP · EPub</div>
+   </div>
+   <div class="foot"><span class="mut">Save .md to:</span><span class="btn">Same folder as the original ▾</span><span class="sp mut">🔒 Works offline. Files stay on your computer.</span></div>
+  </div>
+ </div>
+ <div>
+  <h2>About window</h2>
+  <div class="win about">
+   <div class="bar" style="border:0"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+   <div class="icon">M↓<i></i></div>
+   <div style="font-size:19px;font-weight:700">NRVL MID</div>
+   <p>Version 1.0.0</p>
+   <p class="mut">An NRVL Product<br>NRVL Apps from NRVL</p>
+   <p class="mut" style="font-size:12px;padding:0 28px">Powered by MarkItDown, MIT License,<br>© Microsoft Corporation.<br>Not affiliated with or endorsed by Microsoft.</p>
+   <p style="font-size:12px">© 2026 NRVL Apps. Open source under the MIT License.</p>
+   <p><span class="btn">Third-party licenses</span></p>
+  </div>
+ </div>
+</div>
+
+<h2>2. Converting and reviewing: files are saved automatically, existing files are never overwritten</h2>
+<div class="win" style="width:1184px">
+ <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="name">NRVL MID</span><span class="sp btn">+ Add files</span><span class="link">Clear list</span><span class="link">About</span></div>
+ <div class="main">
+  <div class="list">
+   <div class="f sel"><span class="tag">DOCX</span><div><b>Project plan.docx</b><small>Saved as Project plan.md</small></div><span class="st ok">✓ Done</span></div>
+   <div class="f"><span class="tag">XLSX</span><div><b>Budget.xlsx</b><small>Saved as Budget (2).md</small></div><span class="st ok">✓ Done</span></div>
+   <div class="f"><span class="tag">PPTX</span><div><b>Review deck.pptx</b><small>Converting…</small></div><span class="st run">◌ Working</span></div>
+   <div class="f"><span class="tag">PDF</span><div><b>Scanned invoice.pdf</b><small>No text found. Scans need OCR.</small></div><span class="st warn">! Empty</span></div>
+   <div class="f"><span class="tag">PDF</span><div><b>Locked report.pdf</b><small>File is password protected</small></div><span class="st bad">✕ Failed</span></div>
+  </div>
+  <div class="prev">
+   <div class="tools"><div class="seg"><span class="on">Preview</span><span>Markdown</span></div><span class="sp btn">Copy</span><span class="btn">Show in Finder</span><span class="btn pri">Save As…</span></div>
+   <div class="doc">
+    <h1>Project plan</h1>
+    <p>Goals and dates for the next release.</p>
+    <h3>Goals</h3>
+    <ul><li>Ship the converter app</li><li>Publish the source code</li></ul>
+    <h3>Milestones</h3>
+    <table><tr><th>Step</th><th>Status</th></tr><tr><td>Design</td><td>In review</td></tr><tr><td>Build</td><td>Not started</td></tr></table>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><span>2 done · 1 converting · 1 empty · 1 failed</span><span class="sp btn">Open output folder</span></div>
+</div>

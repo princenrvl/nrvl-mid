@@ -1,0 +1,51 @@
+"""Write THIRD_PARTY_NOTICES from the packages the app ships (runtime dependencies only)."""
+import re
+import sys
+from importlib.metadata import PackageNotFoundError, distribution
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTRAS = {"pdf", "docx", "pptx", "xlsx", "xls", "outlook"}
+
+
+def walk(name, extras, seen):
+    try:
+        dist = distribution(name)
+    except PackageNotFoundError:
+        return
+    seen[dist.metadata["Name"].lower()] = dist
+    for req in dist.requires or []:
+        spec, _, marker = req.partition(";")
+        wanted = re.findall(r"extra == ['\"]([^'\"]+)", marker)
+        if wanted and not set(wanted) & extras:
+            continue
+        match = re.match(r"\s*([A-Za-z0-9_.-]+)(?:\[([^\]]*)\])?", spec)
+        child = match[1].lower().replace("_", "-")
+        if child not in seen:
+            walk(child, set((match[2] or "").split(",")), seen)
+
+
+seen = {}
+walk("markitdown", EXTRAS, seen)
+walk("pywebview", set(), seen)
+walk("markdown-it-py", set(), seen)
+
+parts = ["Third-party software in NRVL MID\n"]
+for name, dist in sorted(seen.items()):
+    meta = dist.metadata
+    license_name = meta.get("License-Expression") or "; ".join(
+        c.split(" :: ")[-1] for c in meta.get_all("Classifier", []) if c.startswith("License")
+    ) or (meta.get("License") or "see text").splitlines()[0]
+    texts = [f.locate().read_text(encoding="utf-8", errors="replace") for f in dist.files or []
+             if (re.search(r"(LICEN[CS]E|COPYING|NOTICE)", f.name, re.I) or "dist-info/licenses/" in str(f)) and f.suffix not in {".py", ".pyc"}]
+    if not texts:  # texts for packages whose wheel ships none
+        fallback = ROOT / "scripts" / "licenses" / f"{name}.txt"
+        if not fallback.exists():
+            sys.exit(f"No license text for {name}. Add scripts/licenses/{name}.txt")
+        texts = [fallback.read_text(encoding="utf-8")]
+    print(f"{name:40} {dist.version:12} {license_name[:60]}")
+    parts.append(f"\n{'=' * 70}\n{name} {dist.version}\nLicense: {license_name}\n\n" + "\n".join(texts))
+
+python_license = Path(sys.base_prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "LICENSE.txt"
+parts.append(f"\n{'=' * 70}\nPython {sys.version.split()[0]}\n\n" + python_license.read_text(encoding="utf-8"))
+(ROOT / "nrvl_mid" / "THIRD_PARTY_NOTICES.txt").write_text("".join(parts), encoding="utf-8")
