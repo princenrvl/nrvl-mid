@@ -28,6 +28,8 @@ app.update.check = lambda: {"version": "9.9.9", "notes": "## New\n\n- Shiny <scr
 app.update.auto_check = lambda: True
 app.update.can_install = lambda: True
 app.update.download = broken_download
+opened = []
+app.webbrowser.open = opened.append
 
 
 def check(window):
@@ -65,9 +67,10 @@ def check(window):
         time.sleep(0.5)
         expect("preview shows table", js("!!document.querySelector('#rendered table')"))
         js("document.getElementById('aboutBtn').click()")
-        js("document.getElementById('licensesBtn').click()")
+        js("document.getElementById('repo').click(); document.getElementById('licensesBtn').click()")
         time.sleep(0.5)
         expect("about shows version", js("document.getElementById('version').textContent") == app.__version__)
+        expect("GitHub button opens the repo", opened == [app.update.REPO])
         expect("licenses load", js("document.getElementById('licenses').textContent").startswith("Third-party"))
         js("document.getElementById('about').close(); document.getElementById('clear').click()")
         time.sleep(0.5)

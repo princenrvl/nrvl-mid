@@ -56,6 +56,9 @@ def archive(path):
 @pytest.mark.parametrize("name,make", [
     ("a.docx", docx), ("a.pdf", pdf), ("a.xlsx", xlsx), ("a.pptx", slides),
     ("a.html", text("<h1>hello html</h1>")), ("a.csv", text("hello csv,1\n")),
+    ("a.txt", text("hello txt")), ("a.ipynb", text('{"nbformat": 4, "nbformat_minor": 5, "metadata": {}, "cells": [{"cell_type": "markdown", "metadata": {}, "source": ["hello ipynb"]}]}')),
+    ("a.md", text("hello md")), ("a.jsonl", text('{"k": "hello jsonl"}')),
+    ("a.rss", text("<?xml version='1.0'?><rss version='2.0'><channel><title>hello rss</title><item><title>x</title><description>y</description></item></channel></rss>")),
     ("a.json", text('{"k": "hello json"}')), ("a.xml", text("<?xml version='1.0'?><a>hello xml</a>")),
     ("a.zip", archive),
 ])
@@ -65,6 +68,11 @@ def test_formats(tmp_path, name, make):
     assert status == "done", message
     assert f"hello {name.split('.')[1]}" in md
     assert out.read_text(encoding="utf-8") == md
+
+
+def test_byte_order_mark_is_dropped(tmp_path):
+    (tmp_path / "a.txt").write_text("café", encoding="utf-8-sig")
+    assert convert(tmp_path / "a.txt")[1] == "café"
 
 
 def test_never_overwrites(tmp_path):
@@ -118,3 +126,10 @@ def test_collect_ignores_symlinks(tmp_path):
 def test_preview_does_not_run_html():
     out = render("<script>alert(1)</script> <img src=x onerror=alert(1)> [x](javascript:alert(1))")
     assert "<script" not in out and "<img" not in out and 'href="javascript' not in out
+
+
+def test_markdown_is_taken_only_when_picked(tmp_path):
+    for name in ("a.txt", "a.md"):
+        (tmp_path / name).write_text("hi", encoding="utf-8")
+    assert [p.name for p in collect([tmp_path])] == ["a.txt"]
+    assert [p.name for p in collect([tmp_path / "a.md"])] == ["a.md"]

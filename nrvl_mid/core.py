@@ -11,7 +11,10 @@ from markitdown import MarkItDown
 from onnxruntime import disable_telemetry_events
 
 EXTENSIONS = {".pdf", ".docx", ".pptx", ".xlsx", ".xls", ".msg", ".html", ".htm",
-              ".csv", ".json", ".xml", ".zip", ".epub"}
+              ".csv", ".json", ".xml", ".zip", ".epub",
+              ".txt", ".text", ".jsonl", ".ipynb", ".rss", ".md", ".markdown"}
+# Taken only when picked directly, so re-adding a folder does not copy the .md files made earlier.
+PICKED_ONLY = {".md", ".markdown"}
 
 disable_telemetry_events()  # Windows builds of onnxruntime may ignore the variable above
 
@@ -27,7 +30,7 @@ def collect(paths):
         root = Path(raw).resolve()
         if root.is_dir():
             found += sorted(p for p in root.rglob("*")
-                            if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root) and not any(x.startswith(".") for x in p.relative_to(root).parts))
+                            if p.is_file() and not p.is_symlink() and p.suffix.lower() not in PICKED_ONLY and p.resolve().is_relative_to(root) and not any(x.startswith(".") for x in p.relative_to(root).parts))
         elif root.is_file():
             found.append(root)
     return list(dict.fromkeys(p for p in found if p.suffix.lower() in EXTENSIONS
@@ -55,7 +58,7 @@ def convert(src, out_dir=None):
     try:
         _converter = _converter or MarkItDown(enable_plugins=False)
         # convert_local only: never fetches URLs.
-        text = _converter.convert_local(src).markdown
+        text = _converter.convert_local(src).markdown.removeprefix("\ufeff")  # byte-order mark
         if not text.strip():
             hint = " Scans need OCR." if src.suffix.lower() == ".pdf" else ""
             return "empty", "", None, "No text found." + hint

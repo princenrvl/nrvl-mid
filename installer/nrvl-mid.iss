@@ -11,6 +11,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 LicenseFile=..\LICENSE
+InfoBeforeFile=..\PRIVACY.md
 SetupIconFile=..\build\icon.ico
 UninstallDisplayIcon={app}\NRVL MID.exe
 OutputDir=..\dist
@@ -20,6 +21,7 @@ CloseApplications=yes
 
 [Tasks]
 Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
+Name: updatecheck; Description: "Check github.com for a newer version at launch"
 
 [Files]
 Source: "..\dist\NRVL MID\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -32,3 +34,17 @@ Name: "{autodesktop}\NRVL MID"; Filename: "{app}\NRVL MID.exe"; Tasks: desktopic
 Filename: "{app}\NRVL MID.exe"; Description: "Start NRVL MID"; Flags: nowait postinstall skipifsilent
 ; Restarts the app after a silent update.
 Filename: "{app}\NRVL MID.exe"; Flags: nowait; Check: WizardSilent
+
+[Code]
+// Same file as nrvl_mid/update.py. An existing choice and silent updates are left alone.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{userappdata}\NRVL MID\settings.json');
+  if (CurStep = ssPostInstall) and not WizardSilent and not WizardIsTaskSelected('updatecheck') then
+  begin
+    ForceDirectories(ExtractFileDir(Path));
+    SaveStringToFile(Path, '{"auto_check": false}', False);
+  end;
+end;

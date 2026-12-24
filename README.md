@@ -4,7 +4,8 @@ Drop files or a folder, get Markdown files. A macOS and Windows app from NRVL Ap
 
 ![Design](docs/mockup/mockup.png)
 
-- PDF, Word, PowerPoint, Excel, Outlook, HTML, CSV, JSON, XML, ZIP, EPub
+- PDF, Word, PowerPoint, Excel, Outlook, HTML, CSV, JSON, XML, ZIP, EPub, plain text, Jupyter notebooks, RSS
+- A `.md` file is converted only when you pick it directly, not as part of a folder.
 - `.md` is saved next to the original, or in a folder you choose. Existing files are never overwritten.
 - Converts offline. Your files stay on your computer. The app turns off the bundled ONNX Runtime's telemetry with `ORT_DISABLE_TELEMETRY` and its telemetry API.
 - macOS builds are for the Mac you build on (tested on Apple silicon only). Windows builds are x64.
@@ -24,6 +25,13 @@ When a newer release is published, the app shows what is new. "Update now" downl
 Run the `...-windows-x64-setup.exe` file. It installs for your user only, with no admin prompt.
 The setup file is not signed: if Windows SmartScreen stops it, choose "More info", then "Run anyway".
 The app needs the Microsoft Edge WebView2 Runtime, which Windows 11 and updated Windows 10 already have.
+
+## Code signing policy
+
+Windows builds are not signed yet; an application to the SignPath Foundation is planned.
+
+- Committers, reviewers and approver: [princenrvl](https://github.com/princenrvl)
+- Privacy: [PRIVACY.md](PRIVACY.md)
 
 ## Run from source
 

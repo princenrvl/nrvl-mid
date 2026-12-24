@@ -156,6 +156,9 @@ class Api:
     def open_download_page(self):
         webbrowser.open(f"{update.RELEASES}/latest")
 
+    def open_repo(self):
+        webbrowser.open(update.REPO)
+
     def clear(self):
         self._items.clear()
 
@@ -174,7 +177,7 @@ def _bind(window, api):
 
 def main():
     api = Api()
-    api._window = webview.create_window("NRVL MID", str(HERE / "ui" / "index.html"), js_api=api,
+    api._window = webview.create_window(f"NRVL MID {__version__}", str(HERE / "ui" / "index.html"), js_api=api,
                                         width=1100, height=700, min_size=(760, 520))
     _bind(api._window, api)
     webview.start()

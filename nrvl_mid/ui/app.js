@@ -123,6 +123,7 @@ $("aboutBtn").onclick = async () => {
   $("version").textContent = await api().version();
   $("about").showModal();
 };
+$("repo").onclick = () => api().open_repo();
 $("closeAbout").onclick = () => $("about").close();
 $("licensesBtn").onclick = async () => {
   $("licenses").textContent = await api().licenses();

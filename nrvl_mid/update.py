@@ -18,7 +18,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from nrvl_mid import __version__
 
-RELEASES = "https://github.com/princenrvl/nrvl-mid/releases"
+REPO = "https://github.com/princenrvl/nrvl-mid"
+RELEASES = f"{REPO}/releases"
 PUBLIC_KEY = "+EhA+hPsE5pjhRQY797yUyqf9af2WwiLWxCKgNQ9Ekk="
 PLATFORM = "windows" if sys.platform == "win32" else "macos"
 # For testing updates against a local server. The signature is still required.
