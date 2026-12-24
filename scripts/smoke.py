@@ -40,7 +40,10 @@ def check(window):
             failures.append(label)
 
     try:
-        time.sleep(2)
+        for _ in range(150):  # a cold WebView2 can take several seconds to load the page
+            if js("!!(window.pywebview && document.getElementById('update').open)"):
+                break
+            time.sleep(0.2)
         expect("update dialog opens", js("document.getElementById('update').open"))
         expect("notes rendered, not run", js("!!document.querySelector('#notes li') && !document.querySelector('#notes script')"))
         js("document.getElementById('install').click()")
@@ -80,6 +83,8 @@ api = app.Api()
 api._window = webview.create_window("NRVL MID smoke test", str(app.HERE / "ui" / "index.html"), js_api=api,
                                     width=1100, height=700)
 app._bind(api._window, api)
-threading.Timer(60, lambda: api._window.destroy()).start()
+watchdog = threading.Timer(90, lambda: api._window.destroy())
+watchdog.daemon = True  # must not keep a finished test alive
+watchdog.start()
 webview.start(check, api._window)
 sys.exit(1 if failures else 0)
