@@ -35,7 +35,10 @@ jobs:
       - name: Install it and check the app starts
         run: |
           $setup = Get-ChildItem dist\*-setup.exe
-          $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER" -Wait -PassThru
+          $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER" -PassThru
+          # Not -Wait: that also waits for the app the installer starts.
+          $null = $p.Handle
+          $p.WaitForExit()
           if ($p.ExitCode) { throw "setup failed" }
           # A silent install starts the app itself, as it does after an update.
           Start-Sleep 10
