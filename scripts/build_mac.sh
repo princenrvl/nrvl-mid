@@ -1,5 +1,6 @@
 #!/bin/sh
 # Builds dist/NRVL MID.app for the Mac this runs on. Needs: .venv with requirements-dev.txt.
+# PIL.ImageMath is left out: CVE-2026-137940 has no fixed pillow yet, and nothing here uses it.
 set -e
 cd "$(dirname "$0")/.."
 export PYINSTALLER_CONFIG_DIR="$PWD/build/pyinstaller"
@@ -9,7 +10,7 @@ $PY scripts/notices.py
 $PY -m PyInstaller --noconfirm --windowed --name "NRVL MID" --icon "$PWD/assets/icon.png" \
   --osx-bundle-identifier com.nrvl.mid \
   --add-data "$PWD/nrvl_mid/ui:nrvl_mid/ui" --add-data "$PWD/nrvl_mid/THIRD_PARTY_NOTICES.txt:nrvl_mid" \
-  --collect-data magika --specpath build --distpath dist --workpath build \
+  --collect-data magika --exclude-module PIL.ImageMath --exclude-module PIL._imagingmath --specpath build --distpath dist --workpath build \
   run.py 2>/dev/null || { echo "PyInstaller failed; rerun without 2>/dev/null to see why"; exit 1; }
 APP="dist/NRVL MID.app"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"

@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Force build | Out-Null
 & $py -c "from PIL import Image; Image.open('assets/icon.png').save('build/icon.ico')"; Check
 & $py -m PyInstaller --noconfirm --windowed --name "NRVL MID" --icon "$root\build\icon.ico" `
   --add-data "$root\nrvl_mid\ui:nrvl_mid/ui" --add-data "$root\nrvl_mid\THIRD_PARTY_NOTICES.txt:nrvl_mid" `
-  --collect-data magika --specpath build --distpath dist --workpath build run.py; Check
+  --collect-data magika --exclude-module PIL.ImageMath --exclude-module PIL._imagingmath --specpath build --distpath dist --workpath build run.py; Check
 
 # Convert one file of each main format with the packaged app. It has no console, so only the exit code counts.
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "nrvl-mid-selftest"
