@@ -11,6 +11,7 @@
   <button id="add" class="listonly">+ Add files</button>
   <button id="addFolder" class="listonly">+ Add folder</button>
   <button id="clear" class="listonly plain">Clear list</button>
+  <button id="updateBtn" class="pri" hidden></button>
   <button id="aboutBtn" class="plain">About</button>
 </header>
 
@@ -32,7 +33,7 @@
       </div>
       <span class="sp"></span>
       <button id="copy">Copy</button>
-      <button id="reveal">Show in Finder</button>
+      <button id="reveal">Show in Folder</button>
       <button id="saveAs" class="pri">Save As…</button>
     </div>
     <article id="rendered"></article>
@@ -49,7 +50,7 @@
   </label>
   <span id="counts" role="status"></span>
   <span class="sp"></span>
-  <span class="emptyonly mut">🔒 Works offline. Files stay on your computer.</span>
+  <span class="emptyonly mut">🔒 Your files stay on your computer.</span>
   <button id="openOut" class="listonly">Open output folder</button>
 </footer>
 
@@ -62,7 +63,18 @@
   <p class="mut">An NRVL Product<br>NRVL Apps from NRVL</p>
   <p class="mut small">Powered by MarkItDown, MIT License,<br>© Microsoft Corporation.<br>Not affiliated with or endorsed by Microsoft.</p>
   <p class="small">© 2026 NRVL Apps. Open source under the MIT License.</p>
+  <p><button id="checkUpdate">Check for updates</button></p>
+  <p class="small" id="checkStatus" role="status"></p>
+  <p class="small"><label><input type="checkbox" id="autoCheck"> Check at launch</label></p>
   <p><button id="licensesBtn">Third-party licenses</button> <button id="closeAbout">Close</button></p>
   <pre id="licenses" hidden></pre>
+</dialog>
+<dialog id="update" aria-labelledby="updateTitle">
+  <h2 id="updateTitle"></h2>
+  <p class="mut small">You have version <span id="current"></span></p>
+  <article id="notes"></article>
+  <progress id="bar" max="100" value="0" hidden></progress>
+  <p id="updateStatus" role="status"></p>
+  <p><button id="install" class="pri">Update now</button> <button id="download" hidden>Open download page</button> <button id="later">Later</button></p>
 </dialog>
 <script src="app.js"></script>

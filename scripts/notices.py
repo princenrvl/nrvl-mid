@@ -46,6 +46,11 @@ for name, dist in sorted(seen.items()):
     print(f"{name:40} {dist.version:12} {license_name[:60]}")
     parts.append(f"\n{'=' * 70}\n{name} {dist.version}\nLicense: {license_name}\n\n" + "\n".join(texts))
 
-python_license = Path(sys.base_prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "LICENSE.txt"
+base = Path(sys.base_prefix)  # Windows keeps LICENSE.txt at the top, Unix under lib/
+python_license = base / "LICENSE.txt"
+if not python_license.exists():
+    python_license = base / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "LICENSE.txt"
 parts.append(f"\n{'=' * 70}\nPython {sys.version.split()[0]}\n\n" + python_license.read_text(encoding="utf-8"))
+if sys.platform == "win32":  # pywebview bundles Microsoft's WebView2 DLLs without their license
+    parts.append(f"\n{'=' * 70}\n" + (ROOT / "scripts" / "licenses" / "webview2.txt").read_text(encoding="utf-8"))
 (ROOT / "nrvl_mid" / "THIRD_PARTY_NOTICES.txt").write_text("".join(parts), encoding="utf-8")

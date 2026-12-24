@@ -8,9 +8,12 @@ os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 from markdown_it import MarkdownIt
 from markitdown import MarkItDown
+from onnxruntime import disable_telemetry_events
 
 EXTENSIONS = {".pdf", ".docx", ".pptx", ".xlsx", ".xls", ".msg", ".html", ".htm",
               ".csv", ".json", ".xml", ".zip", ".epub"}
+
+disable_telemetry_events()  # Windows builds of onnxruntime may ignore the variable above
 
 _converter = None
 # html=False: markup inside a converted document is shown as text, never run.
@@ -37,7 +40,7 @@ def write_new(path, text):
     candidate, n = path, 1
     while True:
         try:
-            with open(candidate, "x", encoding="utf-8") as f:
+            with open(candidate, "x", encoding="utf-8", newline="") as f:  # as-is, no CRLF doubling
                 f.write(text)
             return candidate
         except FileExistsError:

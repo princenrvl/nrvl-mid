@@ -74,6 +74,10 @@ def test_never_overwrites(tmp_path):
     assert (tmp_path / "a.md").read_text() == "mine"
 
 
+def test_line_endings_are_kept(tmp_path):
+    assert write_new(tmp_path / "a.md", "a\r\nb\n").read_bytes() == b"a\r\nb\n"
+
+
 def test_empty_writes_nothing(tmp_path):
     pdf(tmp_path / "scan.pdf", "")
     assert convert(tmp_path / "scan.pdf")[0] == "empty"
@@ -103,8 +107,11 @@ def test_collect_ignores_symlinks(tmp_path):
     (tmp_path / "secret.csv").write_text("x")
     folder = tmp_path / "dropped"
     folder.mkdir()
-    (folder / "link.csv").symlink_to(tmp_path / "secret.csv")
-    (folder / "linkdir").symlink_to(tmp_path)
+    try:
+        (folder / "link.csv").symlink_to(tmp_path / "secret.csv")
+        (folder / "linkdir").symlink_to(tmp_path, target_is_directory=True)
+    except OSError:
+        pytest.skip("this account may not create symlinks")
     assert collect([folder]) == []
 
 

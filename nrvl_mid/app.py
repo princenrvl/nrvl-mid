@@ -1,16 +1,39 @@
 """Window and the small API the UI calls. The UI refers to files by id; only Python holds paths."""
 import json
+import logging
 import os
 import subprocess
+import sys
+import tempfile
+import threading
+import webbrowser
 from pathlib import Path
 
 import webview
 from webview.dom import DOMEventHandler
 
-from nrvl_mid import __version__, core
+from nrvl_mid import __version__, core, update
 
 HERE = Path(__file__).resolve().parent
 PREVIEW_LIMIT = 300_000  # Very long documents are cut in the preview only; the saved file is complete.
+
+
+WINDOWS = sys.platform == "win32"
+
+
+def copy_text(text):
+    if WINDOWS:  # clip.exe reads UTF-16 by its byte-order mark; CREATE_NO_WINDOW stops a console flash
+        subprocess.run(["clip"], input=text.encode("utf-16"), creationflags=subprocess.CREATE_NO_WINDOW, check=True)
+    else:
+        subprocess.run(["pbcopy"], input=text.encode(), env={**os.environ, "LC_CTYPE": "UTF-8"}, check=True)
+
+
+def show_in_file_manager(path):
+    """Select path in Finder or Explorer. Never launches it."""
+    if WINDOWS:  # one string, so only the path is quoted; explorer returns 1 even on success
+        subprocess.Popen(f'explorer /select,"{path}"')
+        return True
+    return subprocess.run(["open", "-R", path]).returncode == 0
 
 
 class Api:
@@ -20,6 +43,7 @@ class Api:
         self._items = {}  # id -> {"src", "md", "out"}
         self._next = 0
         self._out_dir = None
+        self._update = None
 
     def _add(self, paths):
         known = {item["src"] for item in self._items.values()}
@@ -70,30 +94,67 @@ class Api:
         return {"markdown": md, "html": core.render(md)}
 
     def copy(self, item_id):
-        subprocess.run(["pbcopy"], input=self._items[item_id]["md"].encode(),
-                       env={**os.environ, "LC_CTYPE": "UTF-8"}, check=True)
+        copy_text(self._items[item_id]["md"])
 
     def reveal(self, item_id):
         out = self._items[item_id]["out"]
-        return bool(out and out.exists() and subprocess.run(["open", "-R", out]).returncode == 0)
+        return bool(out and out.exists() and show_in_file_manager(out))
 
     def open_output(self, item_id):
         item = self._items.get(item_id)
         out = item and item["out"]
         target = out if out and out.exists() else self._out_dir
-        # -R only shows the item in Finder; plain `open` would launch a folder that is an .app bundle.
-        return bool(target and subprocess.run(["open", "-R", target]).returncode == 0)
+        # Select, do not open: opening a folder that is an .app bundle would launch it.
+        return bool(target and show_in_file_manager(target))
 
     def save_as(self, item_id):
         item = self._items[item_id]
         picked = self._dialog(webview.FileDialog.SAVE, save_filename=f"{item['src'].stem}.md")
         if not picked:
             return None
-        try:  # the macOS save panel has already asked before replacing a file
-            Path(picked[0]).write_text(item["md"], encoding="utf-8")
+        try:  # the system save dialog has already asked before replacing a file
+            Path(picked[0]).write_text(item["md"], encoding="utf-8", newline="")
         except OSError:
             return "Could not save there"
         return f"Saved {Path(picked[0]).name}"
+
+    def auto_check(self):
+        return update.auto_check()
+
+    def set_auto_check(self, on):
+        update.set_auto_check(on)
+
+    def check_update(self):
+        try:
+            self._update = update.check()
+        except Exception:
+            logging.getLogger(__name__).warning("update check failed", exc_info=True)
+            return {"status": "error"}
+        if not self._update:
+            return {"status": "current"}
+        return {"status": "available", "version": self._update["version"],
+                "html": core.render(self._update["notes"]), "installable": update.can_install()}
+
+    def install_update(self):
+        """Download, verify and install. Returns an error message, or quits the app."""
+        def progress(percent, text="Downloading"):
+            self._window.run_js(f"updateProgress({int(percent)}, {json.dumps(text)})")
+
+        if not self._update or not update.can_install():
+            return "This copy cannot update itself. Use the download page."
+        try:
+            folder = tempfile.mkdtemp(prefix="nrvl-mid-")
+            file = update.download(self._update, folder, progress)
+            progress(100, "Verified. Installing, the app will restart")
+            update.install(file, self._update["version"])
+        except Exception:
+            logging.getLogger(__name__).warning("update failed", exc_info=True)
+            return "The update failed. Your current version is unchanged."
+        threading.Timer(1.5, self._window.destroy).start()
+        return None
+
+    def open_download_page(self):
+        webbrowser.open(f"{update.RELEASES}/latest")
 
     def clear(self):
         self._items.clear()

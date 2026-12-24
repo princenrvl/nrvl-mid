@@ -1,0 +1,49 @@
+name: Windows setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # uv supplies a patched Python; the python.org Windows installers for 3.12 stop at 3.12.10.
+      - name: Set up Python and dependencies
+        shell: bash
+        run: |
+          pip install uv
+          uv venv --managed-python -p 3.12 .venv
+          uv pip install -p .venv -r requirements-dev.txt
+      - name: Tests
+        run: .venv\Scripts\python -m pytest -q
+      - name: Real window test
+        run: .venv\Scripts\python -u scripts\smoke.py
+        env:
+          PYTHONUTF8: "1"
+      - name: Install Inno Setup if missing
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Build setup file
+        run: .\scripts\build_windows.ps1
+      - name: Install it and check the app starts
+        run: |
+          $setup = Get-ChildItem dist\*-setup.exe
+          $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER" -Wait -PassThru
+          if ($p.ExitCode) { throw "setup failed" }
+          # A silent install starts the app itself, as it does after an update.
+          Start-Sleep 10
+          $app = Get-Process "NRVL MID" -ErrorAction SilentlyContinue
+          if (-not $app) { throw "installed app is not running" }
+          $app | Stop-Process -Force
+      - uses: actions/upload-artifact@v7
+        with:
+          name: NRVL-MID-windows-setup
+          path: dist/*-setup.exe
+          if-no-files-found: error

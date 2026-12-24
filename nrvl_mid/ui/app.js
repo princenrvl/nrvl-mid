@@ -47,9 +47,9 @@ function setStatus(id, status, message) {
 
 // One file at a time, so status is accurate and large batches stay responsive.
 async function pump() {
-  if (busy) return;
+  if (busy || installing) return;
   busy = true;
-  $("clear").disabled = true;
+  $("clear").disabled = $("install").disabled = true;
   for (let next; (next = [...items].find(([, i]) => i.status === "waiting")); ) {
     const id = next[0];
     setStatus(id, "working", "Converting…");
@@ -61,7 +61,7 @@ async function pump() {
     }
   }
   busy = false;
-  $("clear").disabled = false;
+  $("clear").disabled = $("install").disabled = false;
 }
 
 async function select(id) {
@@ -128,6 +128,58 @@ $("licensesBtn").onclick = async () => {
   $("licenses").textContent = await api().licenses();
   $("licenses").hidden = false;
 };
+
+// Updates.
+let installing = false;
+
+function updateProgress(percent, text) {
+  $("bar").value = percent;
+  $("updateStatus").textContent = percent < 100 ? `${text}… ${percent}%` : `${text}…`;
+}
+
+async function checkForUpdate(manual) {
+  if (manual) $("checkStatus").textContent = "Checking…";
+  const result = await api().check_update();
+  if (result.status !== "available") {
+    if (manual) $("checkStatus").textContent = result.status === "current" ? "You have the latest version." : "Could not check. Are you online?";
+    return;
+  }
+  $("checkStatus").textContent = "";
+  $("current").textContent = await api().version();
+  $("updateTitle").textContent = `Version ${result.version} is available`;
+  $("updateBtn").textContent = `Update to ${result.version}`;
+  $("updateBtn").hidden = false;
+  $("notes").innerHTML = result.html; // safe: rendered with raw HTML disabled
+  $("install").hidden = !result.installable;
+  $("download").hidden = result.installable;
+  $("about").close();
+  $("update").showModal();
+}
+
+$("checkUpdate").onclick = () => checkForUpdate(true);
+$("updateBtn").onclick = () => $("update").showModal();
+$("later").onclick = () => $("update").close();
+$("download").onclick = () => api().open_download_page();
+$("install").onclick = async () => {
+  installing = true;
+  $("install").disabled = $("later").disabled = true;
+  $("bar").hidden = false;
+  updateProgress(0, "Downloading");
+  const error = await api().install_update();
+  if (!error) return;
+  installing = false;
+  $("install").disabled = $("later").disabled = false;
+  $("bar").hidden = true;
+  $("updateStatus").textContent = error;
+  $("download").hidden = false;
+};
+$("update").addEventListener("cancel", (e) => installing && e.preventDefault());
+$("autoCheck").onchange = (e) => api().set_auto_check(e.target.checked);
+window.addEventListener("pywebviewready", async () => {
+  $("autoCheck").checked = await api().auto_check();
+  if ($("autoCheck").checked) checkForUpdate(false);
+});
+$("notes").onclick = (e) => e.target.closest("a") && e.preventDefault();
 
 // Links in a converted document must not navigate the app away.
 $("rendered").onclick = (e) => e.target.closest("a") && e.preventDefault();

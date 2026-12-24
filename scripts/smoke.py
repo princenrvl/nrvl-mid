@@ -18,6 +18,18 @@ tmp = Path(tempfile.mkdtemp())
 failures = []
 
 
+def broken_download(info, folder, progress):
+    progress(50)
+    raise ValueError("test failure")
+
+
+# A pretend release, so the update screens are exercised without the network.
+app.update.check = lambda: {"version": "9.9.9", "notes": "## New\n\n- Shiny <script>bad()</script>"}
+app.update.auto_check = lambda: True
+app.update.can_install = lambda: True
+app.update.download = broken_download
+
+
 def check(window):
     def js(code):
         return window.evaluate_js(code)
@@ -29,6 +41,13 @@ def check(window):
 
     try:
         time.sleep(2)
+        expect("update dialog opens", js("document.getElementById('update').open"))
+        expect("notes rendered, not run", js("!!document.querySelector('#notes li') && !document.querySelector('#notes script')"))
+        js("document.getElementById('install').click()")
+        time.sleep(1)
+        expect("failed update is explained", "unchanged" in js("document.getElementById('updateStatus').textContent"))
+        js("document.getElementById('later').click()")
+        expect("update button stays", js("document.getElementById('updateBtn').textContent") == "Update to 9.9.9")
         api._add([str(tmp)])
         for _ in range(100):
             if js("items.size === 4 && !busy"):
@@ -45,7 +64,7 @@ def check(window):
         js("document.getElementById('aboutBtn').click()")
         js("document.getElementById('licensesBtn').click()")
         time.sleep(0.5)
-        expect("about shows version", js("document.getElementById('version').textContent") == "1.0.0")
+        expect("about shows version", js("document.getElementById('version').textContent") == app.__version__)
         expect("licenses load", js("document.getElementById('licenses').textContent").startswith("Third-party"))
         js("document.getElementById('about').close(); document.getElementById('clear').click()")
         time.sleep(0.5)

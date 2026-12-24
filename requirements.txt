@@ -1,3 +1,5 @@
 markitdown[pdf,docx,pptx,xlsx,xls,outlook]==0.1.10
 pywebview==6.2.1
 markdown-it-py==4.4.0
+cryptography==51.0.1
+certifi
