@@ -13,7 +13,10 @@ def walk(name, extras, seen):
         dist = distribution(name)
     except PackageNotFoundError:
         return
-    seen[dist.metadata["Name"].lower()] = dist
+    name = dist.metadata["Name"].lower()
+    if name in seen:  # "a-b" and "a.b" are one package, and packages may require each other
+        return
+    seen[name] = dist
     for req in dist.requires or []:
         spec, _, marker = req.partition(";")
         wanted = re.findall(r"extra == ['\"]([^'\"]+)", marker)
