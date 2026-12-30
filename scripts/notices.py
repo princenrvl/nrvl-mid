@@ -29,6 +29,12 @@ seen = {}
 walk("markitdown", EXTRAS, seen)
 walk("pywebview", set(), seen)
 walk("markdown-it-py", set(), seen)
+walk("pywhispercpp", set(), seen)
+if sys.platform == "darwin":
+    walk("pyobjc-framework-vision", set(), seen)
+else:
+    for name in re.findall(r"^(winrt-[\w.-]+)==", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M):
+        walk(name.lower().replace(".", "-"), set(), seen)
 
 parts = ["Third-party software in NRVL MID\n"]
 for name, dist in sorted(seen.items()):
@@ -39,13 +45,14 @@ for name, dist in sorted(seen.items()):
     texts = [f.locate().read_text(encoding="utf-8", errors="replace") for f in dist.files or []
              if (re.search(r"(LICEN[CS]E|COPYING|NOTICE)", f.name, re.I) or "dist-info/licenses/" in str(f)) and f.suffix not in {".py", ".pyc"}]
     if not texts:  # texts for packages whose wheel ships none
-        fallback = ROOT / "scripts" / "licenses" / f"{name}.txt"
+        fallback = ROOT / "scripts" / "licenses" / ("winrt.txt" if name.startswith("winrt-") else f"{name}.txt")
         if not fallback.exists():
             sys.exit(f"No license text for {name}. Add scripts/licenses/{name}.txt")
         texts = [fallback.read_text(encoding="utf-8")]
     print(f"{name:40} {dist.version:12} {license_name[:60]}")
     parts.append(f"\n{'=' * 70}\n{name} {dist.version}\nLicense: {license_name}\n\n" + "\n".join(texts))
 
+parts.append(f"\n{'=' * 70}\n" + (ROOT / "scripts" / "licenses" / "whisper.cpp.txt").read_text(encoding="utf-8"))
 base = Path(sys.base_prefix)  # Windows keeps LICENSE.txt at the top, Unix under lib/
 python_license = base / "LICENSE.txt"
 if not python_license.exists():

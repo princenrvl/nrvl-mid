@@ -29,6 +29,8 @@ Source: "..\dist\NRVL MID\*"; DestDir: "{app}"; Flags: recursesubdirs createalls
 [Icons]
 Name: "{autoprograms}\NRVL MID"; Filename: "{app}\NRVL MID.exe"
 Name: "{autodesktop}\NRVL MID"; Filename: "{app}\NRVL MID.exe"; Tasks: desktopicon
+; "Send to" passes every selected file to one copy of the app.
+Name: "{usersendto}\Convert to Markdown (NRVL MID)"; Filename: "{app}\NRVL MID.exe"
 
 [Run]
 Filename: "{app}\NRVL MID.exe"; Description: "Start NRVL MID"; Flags: nowait postinstall skipifsilent

@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const items = new Map();
 const api = () => window.pywebview.api;
-const LABEL = { waiting: "Waiting", working: "◌ Working", done: "✓ Done", empty: "! Empty", failed: "✕ Failed" };
+const LABEL = { waiting: "Waiting", working: "◌ Working", done: "✓ Done", empty: "! Empty", failed: "✕ Failed", stopped: "■ Stopped" };
 let selected = null, busy = false, toastTimer;
 
 function toast(message) {
@@ -49,12 +49,20 @@ function setStatus(id, status, message) {
 async function pump() {
   if (busy || installing) return;
   busy = true;
+  let speechDeclined = false;
   $("clear").disabled = $("install").disabled = true;
+  $("stop").hidden = false;
   for (let next; (next = [...items].find(([, i]) => i.status === "waiting")); ) {
     const id = next[0];
     setStatus(id, "working", "Converting…");
     try {
-      const result = await api().convert(id);
+      let result = await api().convert(id);
+      if (result.status === "need_model" && !speechDeclined) {
+        if (await askForModel()) result = await api().convert(id);
+        else speechDeclined = true;
+      }
+      if (result.status === "need_model") result = { status: "failed", message: "Speech model not downloaded" };
+      items.get(id).info = result.info;
       setStatus(id, result.status, result.message);
     } catch {
       setStatus(id, "failed", "Unexpected error");
@@ -62,6 +70,44 @@ async function pump() {
   }
   busy = false;
   $("clear").disabled = $("install").disabled = false;
+  $("stop").hidden = true;
+}
+
+function progressItem(id, text) {
+  const item = items.get(id);
+  if (item?.status === "working") item.button.querySelector("small").textContent = item.message = text;
+}
+
+function stopAll() {
+  for (const [id, item] of items) if (item.status === "waiting") setStatus(id, "stopped", "Stopped");
+  api().stop();
+}
+
+function modelProgress(percent) {
+  $("modelBar").value = percent;
+  $("modelStatus").textContent = `Downloading… ${percent}%`;
+}
+
+// Resolves true once the model is there.
+function askForModel() {
+  $("modelBar").hidden = true;
+  $("modelStatus").textContent = "";
+  $("modelYes").disabled = false;
+  $("model").showModal();
+  return new Promise((resolve) => {
+    const close = (ok) => { $("model").close(); resolve(ok); };
+    $("modelNo").onclick = () => { api().stop(); close(false); };
+    $("model").oncancel = () => { api().stop(); resolve(false); };
+    $("modelYes").onclick = async () => {
+      $("modelYes").disabled = true;
+      $("modelBar").hidden = false;
+      modelProgress(0);
+      const error = await api().download_model();
+      if (!error) return close(true);
+      $("modelStatus").textContent = error;
+      $("modelYes").disabled = false;
+    };
+  });
 }
 
 async function select(id) {
@@ -70,6 +116,7 @@ async function select(id) {
   const item = items.get(id);
   const done = item.status === "done";
   $("copy").disabled = $("reveal").disabled = $("saveAs").disabled = !done;
+  $("info").textContent = done ? item.info : "";
   if (!done) {
     $("rendered").textContent = item.message || "Waiting to convert";
     $("source").textContent = "";
@@ -103,6 +150,20 @@ $("clear").onclick = async () => {
   selected = null;
   $("list").textContent = $("counts").textContent = "";
   document.body.classList.add("empty");
+};
+$("stop").onclick = stopAll;
+$("merge").onclick = async () => {
+  const ids = [...items].filter(([, i]) => i.status === "done").map(([id]) => id);
+  if (!ids.length) return toast("Nothing converted yet");
+  const message = await api().merge(ids);
+  if (message) toast(message);
+};
+let watching = false;
+$("watch").onclick = async () => {
+  const name = watching ? await api().unwatch() : await api().watch();
+  if (!watching && !name) return;
+  watching = !watching;
+  $("watch").textContent = watching ? `Stop watching ${name}` : "Watch a folder…";
 };
 $("dest").onchange = async ({ target }) => {
   if (target.value === "source") return api().use_source_dir();

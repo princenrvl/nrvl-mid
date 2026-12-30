@@ -10,6 +10,8 @@
   <span class="sp"></span>
   <button id="add" class="listonly">+ Add files</button>
   <button id="addFolder" class="listonly">+ Add folder</button>
+  <button id="merge" class="listonly">Merge</button>
+  <button id="stop" class="listonly" hidden>Stop</button>
   <button id="clear" class="listonly plain">Clear list</button>
   <button id="updateBtn" class="pri" hidden></button>
   <button id="aboutBtn" class="plain">About</button>
@@ -20,7 +22,7 @@
   <h1>Drop files or folders here</h1>
   <p class="mut">They convert to Markdown right away</p>
   <p><button id="pickFiles" class="pri">Choose Files</button> <button id="pickFolder">Choose Folder</button></p>
-  <p class="mut small">PDF · Word · PowerPoint · Excel · Outlook · HTML · CSV · JSON · XML · ZIP · EPub · Text · Jupyter · RSS</p>
+  <p class="mut small">PDF · Word · PowerPoint · Excel · Outlook · HTML · CSV · JSON · XML · ZIP · EPub · Text · Jupyter · RSS · Images · Audio · Video</p>
 </section>
 
 <main>
@@ -31,6 +33,7 @@
         <button id="tabPreview" aria-pressed="true">Preview</button>
         <button id="tabSource" aria-pressed="false">Markdown</button>
       </div>
+      <span id="info" class="mut small"></span>
       <span class="sp"></span>
       <button id="copy">Copy</button>
       <button id="reveal">Show in Folder</button>
@@ -48,6 +51,7 @@
       <option value="pick">Choose a folder…</option>
     </select>
   </label>
+  <button id="watch">Watch a folder…</button>
   <span id="counts" role="status"></span>
   <span class="sp"></span>
   <span class="emptyonly mut">🔒 Your files stay on your computer.</span>
@@ -70,6 +74,14 @@
   <p class="small"><label><input type="checkbox" id="autoCheck"> Check at launch</label></p>
   <p><button id="licensesBtn">Third-party licenses</button> <button id="closeAbout">Close</button></p>
   <pre id="licenses" hidden></pre>
+</dialog>
+<dialog id="model" aria-labelledby="modelTitle">
+  <h2 id="modelTitle">Download the speech model?</h2>
+  <p>Audio and video are turned into text on your computer. That needs a one-time download of about 150 MB
+     from huggingface.co. Your files are not uploaded.</p>
+  <progress id="modelBar" max="100" value="0" hidden></progress>
+  <p id="modelStatus" role="status"></p>
+  <p><button id="modelYes" class="pri">Download</button> <button id="modelNo">Not now</button></p>
 </dialog>
 <dialog id="update" aria-labelledby="updateTitle">
   <h2 id="updateTitle"></h2>

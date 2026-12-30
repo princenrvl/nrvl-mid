@@ -104,7 +104,7 @@ def test_missing_output_folder(tmp_path):
 
 
 def test_collect(tmp_path):
-    for name in ["b.PDF", "skip.png", ".hidden.pdf", "~$lock.docx", "sub/a.csv", ".git/c.csv"]:
+    for name in ["b.PDF", "skip.gif", ".hidden.pdf", "~$lock.docx", "sub/a.csv", ".git/c.csv"]:
         (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text("x")
     names = [p.name for p in collect([tmp_path, tmp_path / "b.PDF"])]

@@ -3,3 +3,15 @@ pywebview==6.2.1
 markdown-it-py==4.4.0
 cryptography==51.0.1
 certifi
+pywhispercpp==1.5.3
+pyobjc-framework-Vision==13.1; sys_platform == "darwin"
+winrt-runtime==4.2.1; sys_platform == "win32"
+winrt-Windows.Foundation==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Foundation.Collections==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Globalization==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Media.MediaProperties==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Media.Ocr==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Media.Transcoding==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Storage==4!10.0.28000.3231; sys_platform == "win32"
+winrt-Windows.Storage.Streams==4!10.0.28000.3231; sys_platform == "win32"
